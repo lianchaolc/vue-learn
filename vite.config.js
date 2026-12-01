@@ -15,4 +15,14 @@ export default defineConfig({
       '@': fileURLToPath(new URL('./src', import.meta.url)),
     },
   },
+  server: {
+    proxy: {
+      '/api': {
+        target: 'http://localhost:8088',
+        changeOrigin: true,
+        // 把下面这行删掉或者注释掉！因为后端本身就带 /api，不需要去掉
+        // rewrite: (path) => path.replace(/^\/api/, '') 
+      }
+    }
+  }
 })

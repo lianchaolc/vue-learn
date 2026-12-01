@@ -1,44 +1,62 @@
 import { createRouter, createWebHistory } from 'vue-router'
-// 项目自带的是 HomeView.vue，不是 Home.vue
-import HomeView from '../views/HomeView.vue'
-// 下面这几个页面，哪个文件还没建好，就把对应的 import 和路由注释掉
-import Box from '../views/Box.vue'
-import Transport from '../views/Transport.vue'
+import Login from '@/views/Login.vue'
+import Layout from '@/views/Layout.vue'
 
-import SystemUser from '../views/SystemUser.vue'
+// 把你要用的页面都引进来（如果文件还没建，先建个空文件，不然会报错）
+import Home from '@/views/Home.vue'
+import Customer from '@/views/Customer.vue'
+import Box from '@/views/Box.vue'             // 对应款箱管理
+import Transport from '@/views/Transport.vue' // 对应押运管理
+import SystemUser from '@/views/SystemUser.vue' // 对应系统管理-用户管理
+import netRequest from '@/views/NR.vue'       // 对应网络球
 
 const routes = [
-  //{
-  //  path: '/',
-  //  name: 'HomeView',
-  //  component: HomeView
- // },
   {
-    path: '/box',
-    name: 'box',
-    component: Box
-  },
-  {
-    path: '/transport',
-    name: 'transport',
-    component: Transport
-  },
-  
-  {
-    path: '/systemUser',
-    name: 'systemUser',
-    component: SystemUser
+    path: '/login',
+    name: 'Login',
+    component: Login
   },
   {
     path: '/',
-    name: 'Home',
-    component: () => import('@/views/Home.vue')
+    component: Layout,
+    redirect: '/home',
+    children: [
+      {
+        path: '', // 👈 重要：空路径，对应 Layout 里的 to="/" (首页看板)
+        name: 'Home',
+        component: Home
+      },
+      {
+        path: 'customer',
+        name: 'Customer',
+        component: Customer
+      },
+      {
+        path: 'box',
+        name: 'Box',
+        component: Box
+      },
+      {
+        path: 'transport',
+        name: 'Transport',
+        component: Transport
+      },
+      {
+        path: 'system/user', // 你的 Layout 里写的是 /system/user，路径可以带斜杠
+        name: 'SystemUser',
+        component: SystemUser
+      },
+      {
+        path: 'NR',
+        name: 'NR',
+        component: netRequest
+      }
+    ]
   }
-  
 ]
 
 const router = createRouter({
-  history: createWebHistory(import.meta.env.BASE_URL),
+  history: createWebHistory(),
   routes
 })
 

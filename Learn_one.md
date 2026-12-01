@@ -183,3 +183,111 @@ npm 命令**必须在包含 package.json 的目录执行**，外层目录执行�
 - style (css) 内注释：`/* 注释 */`
 - script 内注释：`// 单行` / `/*多行*/`
 - template、script、style**标签外面不能写任何注释或代码**。
+
+
+2026.11.28
+封装
+# 理解：为什么要封装？
+
+如果你每个页面都写一遍：
+
+```
+import axios from 'axios'
+axios.get('http://xxx.xxx/api/xxx', {
+  headers: { Authorization: `Bearer ${token}` }
+})
+```
+
+问题：
+
+1. 每个组件都要写一遍 token
+2. 后端地址改了，所有页面都要改链接
+3. 报错每个页面都单独写判断，代码重复
+
+👉 封装就是**抽成一个公共工具**，只写一次配置，全项目复用。
+
+
+
+2026.12.1  登陆页面代码
+import { createRouter, createWebHistory } from 'vue-router'
+
+// 引入你的组件
+import Login from '@/views/Login.vue'
+import Box from '@/views/Box.vue'
+import Transport from '@/views/Transport.vue'
+import SystemUser from '@/views/SystemUser.vue'
+import Home from '@/views/Home.vue'
+import netRequest from '@/views/NR.vue'
+import Customer from '@/views/Customer.vue'
+
+const routes = [
+  // 1. 登录页
+  {
+    path: '/login',
+    name: 'Login',
+    component: Login
+  },
+  
+  // 2. 系统内部页面
+  {
+    path: '/home', // 建议把主页的路由改为 /home，避免跟根路径冲突
+    name: 'Home',
+    component: Home
+  },
+  {
+    path: '/box',
+    name: 'box',
+    component: Box
+  },
+  {
+    path: '/transport',
+    name: 'transport',
+    component: Transport
+  },
+  {
+    path: '/systemUser',
+    name: 'systemUser',
+    component: SystemUser
+  },
+  {
+    path: '/NR',
+    name: 'NR',
+    component: netRequest
+  },
+  {
+    path: '/customer',
+    name: 'Customer',
+    component: Customer
+  },
+
+  // 3. 根路径重定向（只能写这一个！）
+  // 当用户打开 http://localhost:5173/ 时，自动跳到 /login
+  { 
+    path: '/', 
+    redirect: '/login' 
+  }
+]
+
+const router = createRouter({
+  history: createWebHistory(import.meta.env.BASE_URL),
+  routes
+})
+
+// （强烈建议加上这个路由守卫，防止没登录就乱进页面）
+router.beforeEach((to, from, next) => {
+  const token = localStorage.getItem('token')
+  
+  // 如果去的是登录页，放行
+  if (to.path === '/login') {
+    next()
+  } else {
+    // 如果没 Token，踢回登录页；有 Token，放行
+    if (!token) {
+      next('/login')
+    } else {
+      next()
+    }
+  }
+})
+
+export default router

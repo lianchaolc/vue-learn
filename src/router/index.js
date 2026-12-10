@@ -50,6 +50,11 @@ const routes = [
         path: 'NR',
         name: 'NR',
         component: netRequest
+      },
+      {
+        path: '/system/user/add',
+        name: 'SystemUserAdd',
+        component: () => import('@/views/SystemUserAdd.vue')
       }
     ]
   }

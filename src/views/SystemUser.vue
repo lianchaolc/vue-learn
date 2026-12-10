@@ -1,6 +1,8 @@
 <template>
   <div class="user-container">
     <h2>用户列表</h2>
+     <!-- 新增按钮 -->
+<button class="btn-add" @click="goAdd">新增用户</button>
 
     <!-- 1. 加载状态展示 -->
     <div v-if="loading" class="loading-box">
@@ -46,6 +48,24 @@
       </tr>
     </tbody>
   </table>
+  <!-- ===== 编辑弹窗放这里！table 的后面，平级 ===== -->
+<div v-if="editVisible" class="dialog-mask">
+  <div class="dialog-box">
+    <h3>编辑用户</h3>
+    <div>
+      <label>用户名：</label>
+      <input v-model="editForm.username" />
+    </div>
+    <div>
+      <label>电话：</label>
+      <input v-model="editForm.usertel" />
+    </div>
+    <div style="margin-top:10px">
+      <button @click="editVisible = false">取消</button>
+      <button @click="submitEdit">保存</button>
+    </div>
+  </div>
+  </div>
     </div>
   </div>
 </template>
@@ -81,17 +101,85 @@ const fetchData = async () => {
 // 你可以在这里绑定编辑和删除事件，学习事件传参
 const handleEdit = (row) => {
   console.log('点击了编辑，当前行数据：', row)
-  // 后续这里可以写弹窗逻辑
+  editForm.value = { ...row }
+
+  // 把弹窗标记改成 true → 弹窗显示出来
+  editVisible.value = true
+}
+// 提交保存：发给后端，成功更新本地表格、关闭弹窗
+const submitEdit = async () => {
+  try {
+    // 发更新请求
+    const res = await axios.put('/api/user/update', editForm.value)
+    if (res.data.code === 0) {
+      // 找到列表里对应那一行，替换数据
+      const findIndex = userList.value.findIndex(u => u.id === editForm.value.id)
+      if (findIndex !== -1) {
+        userList.value[findIndex] = { ...editForm.value }
+      }
+      // 关闭弹窗
+      editVisible.value = false
+    } else {
+      console.log('保存失败：', res.data.msg)
+    }
+  } catch (err) {
+    console.error('请求异常：', err)
+  }
 }
 
 const handleDelete = (row) => {
   console.log('点击了删除，当前行数据：', row)
-  // 后续这里可以写发送 delete 请求的逻辑
+  if (!row.username) {
+    alert('缺少用户名，无法删除')
+    return
+  }
+  if (!confirm(`确定要删除用户【${row.username}】吗？`)) {
+    return
+  }
+
+  const sendBody = { username: row.username.trim() }
+  console.log('发送的body：', sendBody, JSON.stringify(sendBody))
+
+  fetch('/api/delete', {
+    method: 'DELETE',
+    headers: {
+      'Content-Type': 'application/json'
+    },
+    body: JSON.stringify(sendBody)
+  })
+  .then(res => res.json())
+  .then(data => {
+    console.log('删除返回：', data)
+    if (data.code === 200) {
+      alert('删除成功')
+      // getTableList()
+    } else {
+      alert(data.message || '删除失败')
+    }
+  })
+  .catch(err => {
+    console.error('请求异常：', err)
+    alert('请求出错')
+  })
 }
 
+//是说：页面渲染好之后，调用 `fetchData` 拉取数据（后端接口、初始化列表这类逻辑一般放这里）。
 onMounted(() => {
   fetchData()
 })
+
+// 开头导入
+import { useRouter } from 'vue-router'
+
+// 拿到 router 对象，这一句不能少
+const router = useRouter()
+
+// 你的跳转函数
+const goAdd = () => {
+  router.push('/system/user/add')
+}
+/// 新增按钮
+// 跳转到新增页面
 </script>
 
 <style scoped>
@@ -191,4 +279,22 @@ button {
   background-color: #f56c6c;
   color: #fff;
 }
+/**编辑弹窗的样式**/
+/* 遮罩层整体样式 */
+.dialog-mask {
+  position: fixed;       /* 固定定位，脱离文档流，不会跟着页面滚动跑 */
+  inset: 0;              /* 简写：top/right/bottom/left 全部设为 0，铺满整个屏幕 */
+  background: rgba(0,0,0,0.5); /* 黑色半透明背景，后面页面变暗 */
+  display: flex;         /* 开启弹性布局，用来居中里面的弹窗盒子 */
+  align-items: center;   /* 垂直方向居中 */
+  justify-content: center; /* 水平方向居中 */
+}
+
+/* 弹窗内容盒子 */
+.dialog-box {
+  background: white;     /* 弹窗底色白色 */
+  padding: 20px;         /* 内部留白，文字和边框之间留出空隙 */
+  border-radius: 6px;    /* 圆角，让四个角不生硬 */
+}
+
 </style>

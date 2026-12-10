@@ -33,7 +33,8 @@ import { useRouter } from 'vue-router'
 
 const router = useRouter()
 const loading = ref(false)
-
+//- `loading.value = false` → 不加载，加载动画关掉
+//- `loading.value = true` → 正在请求，页面显示 loading 转圈
 const loginForm = ref({
   username: '',
   usertel: ''

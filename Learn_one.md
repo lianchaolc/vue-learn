@@ -291,3 +291,50 @@ router.beforeEach((to, from, next) => {
 })
 
 export default router
+
+
+
+
+###2026.12.4  vue基础组件学习
+<script setup>
+import { ref } from 'vue'
+// ref 创建一个响应式变量,show 变化时页面会自动更新
+const show = ref(false)  // show 默认 false,表示"不显示"
+</script>
+
+<template>
+  <button @click="show = !show">切换</button>
+  <!-- @click 点击时把 show 取反:false→true,true→false -->
+
+  <Transition name="fade">
+    <!-- Transition 是 Vue 内置组件,包裹的元素显示/隐藏时会套用动画 -->
+    <!-- name="fade" 表示使用下面 CSS 里以 fade- 开头的动画类名 -->
+    <p v-if="show">Hello Vue</p>
+    <!-- v-if="show":只有 show 为 true 时才渲染这个 p -->
+  </Transition>
+</template>
+
+<style>
+/* 进入/离开的"过渡过程"阶段:规定动画时长和方式 */
+.fade-enter-active, .fade-leave-active {
+  transition: opacity 0.5s ease;  /* 透明度 0.5 秒渐变 */
+}
+/* 进入前 和 离开后 的状态:完全透明 */
+.fade-enter-from, .fade-leave-to {
+  opacity: 0;
+}
+</style>
+
+
+
+<!-- 父组件 -->
+<template>
+  <Suspense>
+    <template #default>
+      <YourAsyncChild />
+    </template>
+    <template #fallback>
+      <p>Loading...</p>
+    </template>
+  </Suspense>
+</template>

@@ -1,71 +1,138 @@
 <template>
   <div class="login-container">
-    <el-card class="login-card">
-      <h2 style="text-align: center; margin-bottom: 20px;">系统登录</h2>
-      <el-form :model="loginForm">
-        <el-form-item>
-          <el-input v-model="loginForm.username" placeholder="请输入用户名" />
-        </el-form-item>
-        <el-form-item>
-          <!-- 🚨 注意：这里绑定的字段从 password 改成 usertel -->
-          <el-input v-model="loginForm.usertel" type="password" placeholder="请输入密码" show-password />
-        </el-form-item>
-        <el-form-item>
-          <el-button type="primary" style="width: 100%;" :loading="loading" @click="handleLogin">
-            登 录
-          </el-button>
-        </el-form-item>
-      </el-form>
-    </el-card>
+    <div class="login-card">
+      <h2 class="login-title">系统登录</h2>
+      <div class="form-item">
+        <input
+          v-model="loginForm.username"
+          type="text"
+          class="input-box"
+          placeholder="请输入用户名"
+        />
+      </div>
+      <div class="form-item">
+        <input
+          v-model="loginForm.usertel"
+          type="password"
+          class="input-box"
+          placeholder="请输入密码"
+        />
+      </div>
+      <div class="form-item">
+        <button class="login-btn" :disabled="loading" @click="handleLogin">
+          {{ loading ? '登录中...' : '登 录' }}
+        </button>
+      </div>
+    </div>
   </div>
 </template>
+
 <script setup>
 import { ref } from 'vue'
 import { useRouter } from 'vue-router'
-import { ElMessage } from 'element-plus'
 
 const router = useRouter()
 const loading = ref(false)
 
-// 1. 表单数据也改成 usertel
 const loginForm = ref({
   username: '',
-  usertel: '' // 🚨 这里改成 usertel
+  usertel: ''
 })
 
 const handleLogin = async () => {
   if (!loginForm.value.username || !loginForm.value.usertel) {
-    ElMessage.warning('请输入账号和密码')
+    alert('请输入账号和密码')
     return
   }
-
   loading.value = true
   try {
-    // 2. 直接发送整个 loginForm（里面已经包含 username 和 usertel 了）
     const response = await fetch('/api/login', {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json'
       },
-      body: JSON.stringify(loginForm.value) 
+      body: JSON.stringify(loginForm.value)
     })
-
     const res = await response.json()
     console.log('后端返回的真实数据:', res)
-
-    // 3. 注意看你的后端登录成功后返回的是不是 token
     if (res.token) {
-      ElMessage.success('登录成功！')
       localStorage.setItem('token', res.token)
-      router.push('/customer') 
+
+      localStorage.setItem('username', res.user.username)
+      localStorage.setItem('usertel', res.user.usertel)
+      console.log(res.user.username)
+      router.push('/customer')
     } else {
-      ElMessage.error(res.message || '登录失败')
+      alert(res.message || '登录失败')
     }
   } catch (error) {
     console.error(error)
-    ElMessage.error('网络请求失败，请检查后端是否启动')
+    alert('网络请求失败，请检查后端是否启动')
   } finally {
     loading.value = false
   }
 }
 </script>
+
+<style scoped>
+.login-container {
+  width: 100%;
+  height: 100vh;
+  background-color: #f0f2f5;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.login-card {
+  width: 380px;
+  padding: 36px 32px;
+  background: #ffffff;
+  border-radius: 10px;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.1);
+}
+.login-title {
+  text-align: center;
+  margin-bottom: 24px;
+  color: #222;
+  font-weight: 500;
+}
+.form-item {
+  margin-bottom: 16px;
+}
+.input-box {
+  width: 100%;
+  height: 44px;
+  padding: 0 14px;
+  border: 1px solid #dcdfe6;
+  border-radius: 6px;
+  font-size: 15px;
+  outline: none;
+  box-sizing: border-box;
+}
+.input-box:focus {
+  border-color: #409eff;
+}
+.login-btn {
+  width: 100%;
+  height: 44px;
+  border: none;
+  background-color: #409eff;
+  color: #fff;
+  border-radius: 6px;
+  font-size: 16px;
+  cursor: pointer;
+}
+.login-btn:disabled {
+  background-color: #a0cfff;
+  cursor: not-allowed;
+}
+.login-container {
+  width: 100%;
+  height: 100vh;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+</style>

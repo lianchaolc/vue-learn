@@ -10,8 +10,9 @@
         <router-link to="/transport">押运管理</router-link>
       </nav>
       <div class="user-info">
-        <span>管理员</span>
-        <button>退出</button>
+       <span>{{ username || '管理员' }}</span>
+        <button @click="handleLogout">退出2</button>
+    
       </div>
     </header>
 
@@ -61,6 +62,29 @@
 
 <script setup>
 /** 这里暂时不用写逻辑，先搭框架**/
+/***退出2026.12.9最简基础版（原生 confirm）**/
+
+
+import{useRouter} from 'vue-router'
+
+const router=useRouter()
+// 退出登陆
+
+const  handleLogout=()=>{
+  console.log('点击退出执行了') // 加这一行
+  if (confirm('确定退出登录？')) {
+    // 删除本地 token，按你实际存储位置调整
+    localStorage.removeItem('token')
+    // 跳登录页
+    router.push('/login')
+  }
+}
+//2026.12.9
+const username = localStorage.getItem('username')
+const usertel = localStorage.getItem('usertel')
+
+console.log('测试==========='+username) // 加这一行
+
 </script>
 
 <style scoped>

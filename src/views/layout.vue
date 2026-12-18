@@ -10,9 +10,8 @@
         <router-link to="/transport">押运管理</router-link>
       </nav>
       <div class="user-info">
-       <span>{{ username || '管理员' }}</span>
-        <button @click="handleLogout">退出2</button>
-    
+        <span class="user-name">{{ username || '管理员' }}</span>
+        <button class="logout-btn" @click="handleLogout">退出</button>
       </div>
     </header>
 
@@ -33,6 +32,11 @@
           <li>
             <router-link to="/transport">押运管理</router-link>
           </li>
+
+          <li>
+            <router-link to="/cart">购物车数据</router-link>
+          </li>
+   
         </ul>
         <div class="menu-title">系统管理</div>
         <ul class="side-menu">
@@ -45,6 +49,7 @@
             <router-link to="/NR">网络球</router-link>
           </li>
         </ul>
+       
       </aside>
 
       <!-- 主体内容区域，路由页面在这里渲染 -->
@@ -55,36 +60,21 @@
   </div>
 </template>
 
-
-
-
-
-
 <script setup>
-/** 这里暂时不用写逻辑，先搭框架**/
-/***退出2026.12.9最简基础版（原生 confirm）**/
+import { useRouter } from 'vue-router'
 
-
-import{useRouter} from 'vue-router'
-
-const router=useRouter()
+const router = useRouter()
 // 退出登陆
-
-const  handleLogout=()=>{
-  console.log('点击退出执行了') // 加这一行
+const handleLogout = () => {
+  console.log('点击退出执行了')
   if (confirm('确定退出登录？')) {
-    // 删除本地 token，按你实际存储位置调整
     localStorage.removeItem('token')
-    // 跳登录页
     router.push('/login')
   }
 }
-//2026.12.9
 const username = localStorage.getItem('username')
 const usertel = localStorage.getItem('usertel')
-
-console.log('测试==========='+username) // 加这一行
-
+console.log('测试===========' + username)
 </script>
 
 <style scoped>
@@ -98,53 +88,73 @@ ul, li {
 }
 a {
   text-decoration: none;
-  color: #333;
 }
 
 .layout-wrap {
   height: 100vh;
-  width: 100%;  /* 加上这一行！重点 */
+  width: 100%;
   display: flex;
   flex-direction: column;
   overflow: hidden;
+  font-family: "Microsoft Yahei", sans-serif;
 }
 
-/* 顶部栏 */
+/* 顶部栏 深灰稳重款，不刺眼 */
 .top-header {
   height: 60px;
-  background-color: #1677ff;
+  background-color: #1d2939;
   color: #fff;
   display: flex;
   align-items: center;
-  padding: 0 20px;
-  gap: 30px;
+  padding: 0 24px;
+  gap: 32px;
 }
 .top-header .logo {
-  font-size: 18px;
-  font-weight: bold;
-  width: 200px;
+  font-size: 19px;
+  font-weight: 600;
+  width: 210px;
+  letter-spacing: 1px;
 }
 .top-nav {
   display: flex;
-  gap: 24px;
+  gap: 4px;
 }
 .top-nav a {
-  color: #fff;
-  padding: 0 8px;
+  color: #d0d5dd;
+  padding: 0 16px;
   line-height: 60px;
+  transition: 0.2s;
+}
+.top-nav a:hover {
+  color: #ffffff;
+  background: rgba(255,255,255,0.08);
 }
 .top-nav a.router-link-active {
-  border-bottom: 3px solid #fff;
+  color: #ffffff;
+  border-bottom: 3px solid #2584ff;
 }
 .user-info {
   margin-left: auto;
   display: flex;
-  gap:12px;
+  gap: 16px;
   align-items: center;
 }
-.user-info button {
-  padding:4px 8px;
+.user-name {
+  color: #e5e7eb;
+  font-size: 14px;
+}
+.logout-btn {
+  padding: 5px 12px;
+  border: none;
+  border-radius: 4px;
+  background: #c43232;
+  color: #fff;
   cursor: pointer;
+  font-size: 13px;
+  transition: background 0.2s;
+}
+.logout-btn:hover {
+  background: #a82828;
 }
 
 /* 主体：侧边栏 + 内容区 */
@@ -154,35 +164,41 @@ a {
   overflow: hidden;
 }
 
-/* 左侧菜单 */
+/* 左侧菜单 深灰商务侧边栏 */
 .left-aside {
   width: 200px;
-  background-color: #2f3742;
+  background-color: #1d2939;
   color: #fff;
-  padding-top: 10px;
+  padding-top: 12px;
   overflow-y: auto;
 }
 .menu-title {
-  padding:12px 20px;
-  color:#aaa;
-  font-size:13px;
+  padding: 12px 20px;
+  color: #9ca3af;
+  font-size: 12px;
+  letter-spacing: 0.5px;
 }
 .side-menu li a {
   display: block;
-  padding:12px 20px;
-  color:#cbd5e1;
+  padding: 12px 20px;
+  color: #cbd5e1;
+  font-size: 14px;
+  transition: 0.2s;
+}
+.side-menu li a:hover {
+  background: rgba(255,255,255,0.06);
+  color: #fff;
 }
 .side-menu li a.router-link-active {
-  background-color: #1677ff;
-  color:#fff;
+  background-color: #2584ff;
+  color: #fff;
 }
 
-/* 右侧内容 */
+/* 右侧内容区，柔和底色，适合报表、业务表格 */
 .content {
   flex: 1;
   padding: 20px;
-  background-color: #f5f7fa;
+  background-color: #f2f4f7;
   overflow-y: auto;
 }
-
 </style>

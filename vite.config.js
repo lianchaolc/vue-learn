@@ -17,6 +17,11 @@ export default defineConfig({
   },
   server: {
     proxy: {
+        // 拦截删除相关的接口
+    '/DeleteShopCarall': {
+      target: 'http://localhost:8088',
+      changeOrigin: true
+    },
       '/api': {
         target: 'http://localhost:8088',
         changeOrigin: true,

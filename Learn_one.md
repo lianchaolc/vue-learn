@@ -343,8 +343,8 @@ const show = ref(false)  // show 默认 false,表示"不显示"
     <!-- 你塞进来的自定义 HTML 放这里 -->
   </template>
 </el-table-column>
+# 看版本的命令
 
-看版本的命令
 npm ls vue vue-router
 
 npm ls vue
@@ -361,3 +361,222 @@ const router = createRouter({
 history: createWebHistory(),
 routes
 })
+
+2026.12.22
+
+日志记录
+
+// 记录操作日志的通用函数
+export function recordLog(action, target, detail) {
+// 从本地存储拿当前登录人信息（你系统里应该有）
+const user = JSON.parse(localStorage.getItem('user') || '{}')
+
+const log = {
+operator: user.name || '未知用户', // 谁
+time: new Date().toLocaleString(), // 什么时间
+action: action, // 做了什么，比如"新增"、"修改状态"
+target: target, // 对哪个对象，比如"款箱 BX001"
+detail: detail // 具体内容
+}
+
+console.log('操作日志：', log)
+
+// 关键：把日志发给后端保存（不然刷新页面就没了）
+// 这里用 fetch 举例，你项目里如果用了 axios 就换成 axios.post
+fetch('/api/logs', {
+method: 'POST',
+headers: { 'Content-Type': 'application/json' },
+body: JSON.stringify(log)
+})
+}
+2026.12.22
+css 方便记忆
+
+一、总口诀（先背这个）
+文档流是基础，浮动清除要记住；
+定位脱离文档流，父子相对子绝对；
+Flex 一维排一排，Grid 二维格子开；
+居中三招最常用，响应式靠媒体查
+
+二、Display 基础
+值 作用 记忆
+block 独占一行，可设宽高 块级：div、p、h1
+inline 不换行，宽高无效 行内：span、a
+inline-block 不换行，可设宽高 行内块：按钮、输入框
+none 隐藏且不占位 消失
+flex 弹性布局（一维） 现代主流
+grid 网格布局（二维） 复杂行列
+隐藏对比：display:none 不占位；visibility:hidden 占位但看不见；opacity:0 占位且可点。
+
+三、居中大全（背这 5 个够用）
+
+1. 块级水平居中
+
+css
+.box { margin: 0 auto; width: 200px; } 2. 行内/文字水平垂直居中
+
+css
+.box { text-align: center; line-height: 100px; height: 100px; } 3. Flex 水平垂直居中（最推荐）
+
+css
+.parent {
+display: flex;
+justify-content: center; /* 主轴水平居中 _/
+align-items: center; /_ 交叉轴垂直居中 */
+} 4. Grid 居中（两行搞定）
+
+css
+.parent {
+display: grid;
+place-items: center;
+} 5. 绝对定位居中（万能）
+
+css
+.parent { position: relative; }
+.child {
+position: absolute;
+top: 50%; left: 50%;
+transform: translate(-50%, -50%);
+}
+口诀：Flex 居中看 justify 和 align；绝对居中靠 50% 加 translate。
+
+四、Flex 布局（一维，重点背）
+容器属性（父元素）
+
+css
+.parent {
+display: flex;
+flex-direction: row; /* 主轴方向：row | column _/
+justify-content: center; /_ 主轴对齐：flex-start | center | space-between | space-around _/
+align-items: center; /_ 交叉轴对齐：stretch | center | flex-start _/
+flex-wrap: wrap; /_ 换行：nowrap | wrap _/
+gap: 10px; /_ 间距（现代写法） */
+}
+子项属性
+
+css
+.child {
+flex: 1; /* 简写：flex-grow:1; flex-shrink:1; flex-basis:0 _/
+align-self: center; /_ 单独覆盖交叉轴对齐 _/
+order: 2; /_ 排序 */
+}
+记忆：主轴 justify，交叉 align；子项 flex 抢空间，gap 管间距。
+
+五、Grid 布局（二维，背常用）
+css
+.parent {
+display: grid;
+grid-template-columns: repeat(3, 1fr); /* 三列等分 _/
+grid-template-rows: 100px auto;
+gap: 16px;
+place-items: center; /_ 单元格内容居中 */
+}
+跨列跨行
+
+css
+.child {
+grid-column: 1 / 3; /* 从第1列到第3列前，跨2列 */
+grid-row: 1 / 2;
+}
+记忆：repeat 等分，fr 是份数，gap 管间距，place-items 管居中。
+
+六、定位 Position
+值 参照物 是否脱离文档流 常用场景
+static 默认 否 普通
+relative 自身原位置 否（占位） 给子元素做参照
+absolute 最近非 static 祖先 是 弹窗、角标、居中
+fixed 浏览器视口 是 顶部导航、返回顶部
+sticky 滚动到阈值后固定 否 吸顶表头
+口诀：子绝父相（子 absolute，父 relative）。
+
+七、浮动与清除（老知识，应付兼容）
+css
+.float-left { float: left; }
+
+/* 清除浮动三招 _/
+.clearfix::after {
+content: "";
+display: table;
+clear: both;
+}
+/_ 或者父元素 _/
+.parent { overflow: hidden; }
+/_ 或者 _/
+.parent { display: flow-root; } /_ 现代推荐 */
+口诀：浮动脱离文档流，父塌陷要清除；clear:both 或 overflow:hidden。
+
+八、响应式与视口单位
+css
+@media (max-width: 768px) {
+.box { width: 100%; }
+}
+常用单位记忆：
+
+px 固定
+
+% 相对父元素
+
+vw/vh 相对视口宽高（100vw = 满屏宽）
+
+rem 相对根字体（配合 html font-size 做适配）
+
+fr Grid 专用份数
+
+口诀：媒体查询断点切，vw vh 跟屏幕，rem 跟根字，fr 分格子。
+
+九、常见布局速查（直接套）
+
+1. 两栏：左固定右自适应
+
+css
+.parent { display: flex; }
+.left { width: 200px; }
+.right { flex: 1; } 2. 三栏：左右固定中间自适应
+
+css
+.parent { display: flex; }
+.left, .right { width: 200px; }
+.center { flex: 1; } 3. 卡片网格（三列自适应）
+
+css
+.grid {
+display: grid;
+grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+gap: 16px;
+} 4. 顶部导航 + 侧边栏 + 内容（你截图那种后台布局）
+
+css
+.layout {
+display: grid;
+grid-template-rows: 60px 1fr;
+grid-template-columns: 200px 1fr;
+grid-template-areas:
+"header header"
+"sidebar main";
+height: 100vh;
+}
+.header { grid-area: header; }
+.sidebar { grid-area: sidebar; }
+.main { grid-area: main; overflow: auto; }
+
+十、背诵卡片（考前/面试前看这个）
+居中五招：margin auto、text-align+line-height、flex 居中、grid place-items、absolute+translate。
+
+Flex：容器 display:flex，主轴 justify-content，交叉轴 align-items，子项 flex:1。
+
+Grid：grid-template-columns: repeat(3,1fr)，gap，place-items:center。
+
+定位：子绝父相；fixed 视口；sticky 吸顶。
+
+清除浮动：::after { content:""; display:table; clear:both; }。
+
+响应式：@media (max-width:768px)，单位 vw/vh/rem/fr。
+
+后台布局：Grid 的 grid-template-areas 最清晰。
+
+押运员车量
+<template> 所有 HTML 放这里（表格、按钮、弹窗都平铺）
+<script>    只能有一个 data()、一个 created、一个 methods
+            → data 里：原来向导的变量 + 列表的变量，全写进同一个对象
+            → methods 里：fetchList、next、submit 平铺，逗号分隔
+<style>     可选

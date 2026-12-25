@@ -5,7 +5,14 @@
     <el-button type="primary" @click="openWizard">创建押运任务</el-button>
 
     <!-- 任务列表表格组件，绑定pagedList作为数据源，开启边框和斑马纹，设置margin-top撑开顶部按钮和表格的距离，width:100%让表格撑满父容器宽度 -->
-    <el-table :data="pagedList" border stripe style="margin-top: 15px; width: 100%">
+    <el-table
+      :data="pagedList"
+      border
+      stripe
+      style="margin-top: 15px; width: 100%"
+      @row-click="openDetail"
+      row-class-name="clickable-row"
+    >
       <!-- 第一列：任务单号，prop绑定数据里的orderNo字段，固定宽度180px，单号长度固定不需要自适应 -->
       <el-table-column prop="orderNo" label="任务单号" width="180" />
 
@@ -103,6 +110,32 @@ rules 一般是这样的-->
         <el-button v-else type="success" @click="submit">提交任务</el-button>
       </template>
     </el-dialog>
+    <!--2026122511：54增加抽屉的效果--->
+
+    <e1-drawer v-model="detailVisible" title="押运任务详细" size="520px" destroy-on-close>
+      <template v-if="currentTask">
+        <el-descriptions :column="1" border>
+          <el-descriptions-item label="任务单号">{{ currentTask.taskNo }}</el-descriptions-item>
+          <el-descriptions-item label="目的网点">{{ currentTask.targetSite }}</el-descriptions-item>
+
+          <el-descriptions-item label="状态"> </el-descriptions-item>
+          <el-descriptions-item label="款箱数量">
+            {{ currentTask.boxIds?.length || 0 }} 个
+          </el-descriptions-item>
+          <el-descriptions-item label="状态">
+            <el-tag :type="currentTask.status === 'doing' ? 'warning' : 'info'">
+              {{ currentTask.status === 'doing' ? '押运中' : '待执行' }}
+            </el-tag>
+          </el-descriptions-item>
+        </el-descriptions>
+
+        <el-divider content-position="left">款箱明细</el-divider>
+        <el-table :data="currentTask.boxes || []" size="small" border>
+          <el-table-column prop="key" label="款箱编号" />
+          <el-table-column prop="label" label="说明" />
+        </el-table>
+      </template>
+    </e1-drawer>
   </div>
 </template>
 <!---花括号表示按名字拿，不是拿整个 Vue，只拿这两个函数。--->
@@ -114,7 +147,7 @@ reactive：用来定义对象/数组形式的响应式数据。-->
 // 从Vue3核心库导入需要的API：ref定义响应式基础变量，reactive定义响应式对象，computed定义计算属性，onMounted是页面挂载完成后的生命周期钩子
 import { ref, reactive, computed, onMounted } from 'vue'
 // 导入Element Plus的消息提示组件，用于弹出成功/警告提示
-import { ElMessage } from 'element-plus'
+import { defaultInitialZIndex, ElMessage } from 'element-plus'
 // 导入封装好的后端接口函数：获取任务列表、创建押运任务
 import { getTaskList, createTask } from '../common/escort'
 
@@ -221,12 +254,27 @@ function next() {
   }
 }
 
-// 定义异步submit提交函数，把表单数据传给后端创建任务，成功后弹出提示，关闭弹窗，重新刷新任务列表
+// 定义异步submit提交函数，把表单数据传给后端创建任务，成功后弹出提示，关闭弹窗，
+// 重新刷新任务列表 `{ site: form.site, boxIds: form.boxIds }`
+//  传给后端的参数：站点、款箱 ID 数组
 async function submit() {
   await createTask({ site: form.site, boxIds: form.boxIds })
   ElMessage.success('创建成功')
   wizardVisible.value = false
   fetchList()
+}
+
+// ========== 新增：详情抽屉相关 ==========
+const detailVisible = ref(false)
+const currentTask = ref(null)
+
+function openDetail(row) {
+  detailVisible.value = true
+  // 把行数据补充成详情对象
+  currentTask.value = {
+    ...row,
+    boxes: boxOptions.filter((item) => row.boxIds?.includes(item.key)),
+  }
 }
 </script>
 
@@ -243,6 +291,12 @@ async function submit() {
   min-height: 100%;
   /* !important强制覆盖模板里的内联padding:15px，改成更协调的24px边距 */
   padding: 24px !important;
+
+  /*****加上 `!important`**
+它是一个 “破格标记”，跳出普通权重对比：
+
+- 只要一条样式带有 `!important`，它的优先级会拉高；
+- 想要覆盖一条带 `!important` 的规则： */
   /* 页面背景设为浅灰蓝，比纯白更护眼，现代后台常用配色 */
   background: #f5f7fa;
   /* 盒模型设为border-box，内边距不会撑大容器总宽度 */
@@ -521,5 +575,10 @@ async function submit() {
 .escort-dialog .el-transfer__button {
   /* 箭头按钮圆角6px，小巧精致 */
   border-radius: 6px;
+}
+
+/* 保留你原来的样式不变，只加一行鼠标手型 */
+.clickable-row {
+  cursor: pointer;
 }
 </style>

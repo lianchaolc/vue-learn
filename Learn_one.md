@@ -580,3 +580,46 @@ Grid：grid-template-columns: repeat(3,1fr)，gap，place-items:center。
             → data 里：原来向导的变量 + 列表的变量，全写进同一个对象
             → methods 里：fetchList、next、submit 平铺，逗号分隔
 <style>     可选
+
+
+
+
+2026.12.25 vue 获取值
+
+```
+// common/export.js
+export const pageSize = 10
+export const taskStatusMap = { 0: '待处理', 1: '已完成' }
+export function getTaskList() {}
+export class TaskService {}
+export default '默认值'
+```
+
+导入写法：
+
+```
+// 常量、对象、函数、类都可以
+import { pageSize, taskStatusMap, getTaskList, TaskService } from '../common/export'
+import defaultVal from '../common/export'
+```
+
+可以导入的类型清单：
+
+- ✅ 普通变量、常量（数字、字符串、布尔）
+- ✅ 对象、数组
+- ✅ 函数、箭头函数
+- ✅ class 类
+- ✅ 枚举（TS）
+- ✅ 其他模块再导出的类型、接口（TS 类型，仅编译期）
+
+原理：`import` 是拿模块里 `export` 暴露出来的**任意合法 JS 值**，不是只能拿函数。
+
+原理：`import` 是拿模块里 `export` 暴露出来的**任意合法 JS 值**，不是只能拿函数。
+
+限制两点：
+
+1. 必须在目标文件里写了 `export` 导出；没导出的拿不到；
+2. 它是在模块加载时拿到这个值，不是 “运行时读文件文本”。
+ref 把值包在一个对象里，所以要通过 .value 访问。
+
+reactive 直接对对象做代理，所以直接改属性。
